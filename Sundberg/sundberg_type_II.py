@@ -1,14 +1,12 @@
 import warnings
-from collections import namedtuple
 
 import numpy as np
 from scipy.special import lambertw
 from scipy.stats import chi2, norm
+from utils import Constants
 
 # constants c_lower and c_upper from C1, ..., C7 from Sundberg
 # assuming parametrization is rate = theta
-
-Constants = namedtuple("Limits", ["c_lower", "c_upper"])
 
 
 def C1(r, alpha):

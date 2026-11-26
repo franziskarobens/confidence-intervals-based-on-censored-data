@@ -8,7 +8,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy.stats import norm
 
-from sundberg import C2
+from sundberg_type_II import C2
 
 
 n = np.arange(0, 11)                    # 0, ...., 10

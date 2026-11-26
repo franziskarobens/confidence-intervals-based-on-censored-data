@@ -102,7 +102,7 @@ for n, wa, wb in zip(n_range, width_A, width_B):
 from CensoPy import *
 import numpy as np
 import pandas as pd
-import sundberg
+import sundberg_type_II
 import matplotlib.pyplot as plt
 from scipy.stats import binom
 
@@ -132,7 +132,7 @@ def plot_ruggedness():
             Method="analytic")
 
         r = n * (1 - np.exp(- nu))
-        c_lower, c_upper = sundberg.CI(method_nr=1, r=r, alpha=alpha, theta_is_rate=False)
+        c_lower, c_upper = sundberg_type_II.CI(method_nr=1, r=r, alpha=alpha, theta_is_rate=False)
         print(f"n = {n}, r = {r}:        l = {round(theta / c_lower, 2)}, u = {round(theta / c_upper, 2)}", end = " | ")
         l = - HCS.cdf_MLE(t=theta / c_lower, theta=theta)
         u = HCS.cdf_MLE(t=theta / c_upper, theta=theta)
@@ -182,7 +182,7 @@ def plot_lower_MLE_CDF():
 
         r = n * (1 - np.exp(- nu))
         r_range.append(r)
-        c_lower, _ = sundberg.CI(method_nr=1, r=r, alpha=alpha, theta_is_rate=False)
+        c_lower, _ = sundberg_type_II.CI(method_nr=1, r=r, alpha=alpha, theta_is_rate=False)
         F_l.append(HCS.cdf_MLE(t=theta / c_lower, theta=theta))
 
 

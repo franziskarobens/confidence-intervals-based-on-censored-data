@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # -> ...\Sundbe
 import numpy as np
 import pandas as pd
 from CensoPy import *
-import sundberg
+import sundberg_type_II
 from tqdm import tqdm
 from scipy.stats import chi2
 from itertools import product
@@ -77,7 +77,7 @@ def compute_non_coverage(theta, nu, alpha, Digits, ci_type):
 
         for m in methods:
             # use rate = 1 / theta bc Censopy uses this parametrisation
-            c_lower, c_upper = sundberg.CI(method_nr=m, r=r, alpha=alpha_ci,
+            c_lower, c_upper = sundberg_type_II.CI(method_nr=m, r=r, alpha=alpha_ci,
                                            theta_is_rate=False)
 
             # C2 with r < z^2: c_lower <= 0, so the event cannot happen

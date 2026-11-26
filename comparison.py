@@ -1,15 +1,15 @@
 """
-Vergleich von Konfidenzintervall-Methoden für Type-I-zensierte
-exponentialverteilte Daten: Coverage Probability, mittlere Breite, Laufzeit.
-
-Modell: X_i = U_i / theta, U_i ~ Exp(1), Zensierung bei c.
-Statistik T = (#Ausfälle) / (Gesamttestzeit)  (= ML-Schätzer von theta).
+Compare Methods to derive a CI for exponentially distributed Type-I censored data 
+Measure: Coverage Probability, Average CI Width, Running Time.
+Observed methods:
+- Sundberg C1 - C7
+- Lindqvist Monte Carlo Simulation (see Corollary 4 in Lindqvist)
 """
 
 import time
 from dataclasses import dataclass
 from typing import Callable
-from Sundberg import sundberg
+from Sundberg import sundberg_type_II
 from Lindqvist import lindqvist_monte_carlo
 
 import numpy as np
@@ -33,7 +33,7 @@ class Sample:
 
 def draw_sample(theta, n, nu, rng, theta_is_rate=True) -> Sample:
     """
-    Draw a Type I censored exponential sample.
+    Draw a Type-I censored exponential sample.
     theta_is_rate=False: X ~ Exp(rate = 1/theta), i.e. X = theta * U
     theta_is_rate=True:  X ~ Exp(rate = theta), i.e. X = U / theta
     """
@@ -59,7 +59,7 @@ Method = Callable[[int, float], tuple[float, float]]
 
 def make_sundberg(method_nr: int) -> Method:
     def method(sample, alpha):
-        c_lower, c_upper = sundberg.CI(method_nr=method_nr, r=sample.R, alpha=alpha, theta_is_rate=True)
+        c_lower, c_upper = sundberg_type_II.CI(method_nr=method_nr, r=sample.R, alpha=alpha, theta_is_rate=True)
         return c_lower * sample.MLE, c_upper * sample.MLE 
     return method
 
@@ -68,7 +68,7 @@ def make_lindqvist_monte_carlo(m: int, k: int) -> Method:
         level = 2 * k / (m + 1)
         if alpha != level:
             raise ValueError(f"This method has level {level}, got alpha={alpha}.")
-        return lindqvist_monte_carlo.CI_corollary_4(T=sample.MLE, n=sample.n, c=sample.c, k=k, m=m)
+        return lindqvist_monte_carlo.dgf_mc_CI(T=sample.MLE, n=sample.n, c=sample.c, k=k, m=m)
     return method
 
 # (m, k) pairs, alpha = 2k/(m+1)

@@ -7,22 +7,15 @@ Solve this inequality numerically and construct a CI.
 
 import numpy as np
 from scipy.stats import norm
-from collections import namedtuple
 from scipy.optimize import brentq, minimize_scalar
-from scipy.special import lambertw
-import sundberg
+import sundberg_type_II
+from utils import Limits, get_MLE
 
 
-def get_MLE(X, c, theta_is_rate=True):
-    TTT = np.minimum(X, c).sum()
-    R = np.sum(X < c)
-    MLE = R / TTT if theta_is_rate else TTT / R
-    return TTT, R, MLE
 
 
 # Since these intervals don't have a form [lower * MLE, upper * MLE],
-# we return the bounds itself, not the constants (as we did in sundberg.py)
-Limits = namedtuple("Limits", ["lower", "upper"])
+# we return the bounds itself, not the constants (as we did in sundberg_type_II.py)
 
 
 def C1(n, c, X, alpha):
@@ -203,7 +196,7 @@ def C5(n, c, X, alpha):
     _, R, MLE = get_MLE(X, c)
     if R == 0:
         return None                       # MLE not defined
-    constants = sundberg.C5(r=R, alpha=alpha)
+    constants = sundberg_type_II.C5(r=R, alpha=alpha)
     return Limits(constants.c_lower * MLE, constants.c_upper * MLE)
 
 

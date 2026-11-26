@@ -14,13 +14,14 @@ from functools import lru_cache
 import numpy as np
 import matplotlib.pyplot as plt
 
-import sundberg
+import sundberg_type_II
 
 # ---------------------------------------------------------------- parameters
 alpha = 0.1
 theta = 1.0                      # rate
 nu = 0.5
 c = nu * theta                   # censoring time (type I)
+method_nr = 7                    # in {6, 7}
 
 n_range = list(range(4, 51))
 n_sim = 100_000
@@ -29,9 +30,9 @@ rng = np.random.default_rng(2026)
 
 # ------------------------------------------------------------------- helpers
 @lru_cache(maxsize=None)
-def c_constants(r: int, method_nr=6):
+def c_constants(r: int, method_nr=method_nr):
     """Quotient limits (c_lower, c_upper) of C6; they depend only on r and alpha."""
-    C_func = getattr(sundberg, f"C{method_nr}")
+    C_func = getattr(sundberg_type_II, f"C{method_nr}")
     lim = C_func(r=r, alpha=alpha)
     return float(lim.c_lower), float(lim.c_upper)
 

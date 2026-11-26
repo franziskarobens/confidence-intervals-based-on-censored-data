@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-import sundberg
+import sundberg_type_II
 
 
 alpha = 0.025
@@ -19,7 +19,7 @@ for N in N_range:
         try:
             with warnings.catch_warnings(), np.errstate(divide="ignore", invalid="ignore"):
                 warnings.simplefilter("ignore")   # C2 warns for r < z^2
-                c_lower, c_upper = sundberg.CI(method_nr=nr, r=N, alpha=alpha,
+                c_lower, c_upper = sundberg_type_II.CI(method_nr=nr, r=N, alpha=alpha,
                                                theta_is_rate=False) # set 'theta_is_rate=False' to get exact results from Sundberg
             c_lower, c_upper = float(c_lower), float(c_upper)
         except Exception as e:
