@@ -8,7 +8,6 @@ Solve this inequality numerically and construct a CI.
 import numpy as np
 from scipy.stats import norm
 from scipy.optimize import brentq, minimize_scalar
-import sundberg_type_II
 from utils import Limits, get_MLE
 
 
@@ -19,9 +18,14 @@ from utils import Limits, get_MLE
 
 
 def C1(n, c, X, alpha):
-    _, _, MLE = get_MLE(X, c)
+    _, R, MLE = get_MLE(X, c)
+    if R == 0:
+        raise ValueError("Need to condition on R > 0")
+
     z = norm.ppf(1 - alpha / 2)
-    term = z / np.sqrt(n * (1 - np.exp(- c * MLE))) # TODO: man hat zwei Mglk: schätzer benutzen r = n * (1 - np.exp(- c * MLE)) oder die beobachtete Zahl R einsetzen. Vergleiche beides
+
+    term = z / np.sqrt(n * (1 - np.exp(- c * MLE)))
+    
     return Limits(MLE * (1 - term), MLE * (1 + term))
 
 
@@ -32,8 +36,11 @@ def Q2(theta, MLE, n, c):
 
 
 def C2(n, c, X, alpha):
+    _, R, MLE = get_MLE(X, c)
+    if R == 0:
+        raise ValueError("Need to condition on R > 0")
+
     z = norm.ppf(1 - alpha / 2)   # z_{1 - alpha/2}
-    _, _, MLE = get_MLE(X, c)
 
     f = lambda th, z: Q2(th, MLE, n, c) - z
 
@@ -64,8 +71,11 @@ def Q3(theta, MLE, n, c):
 
 
 def C3(n, c, X, alpha):
+    _, R, MLE = get_MLE(X, c)
+    if R == 0:
+        raise ValueError("Need to condition on R > 0")
+
     z = norm.ppf(1 - alpha / 2)
-    _, _, MLE = get_MLE(X, c)
 
     f = lambda th, z: Q3(th, MLE, n, c) - z
 
@@ -127,28 +137,11 @@ def Q4(theta, MLE, n, c):
 
 
 def C4(n, c, X, alpha):
+    _, R, MLE = get_MLE(X, c)
+    if R == 0:
+        raise ValueError("Need to condition on R > 0")
+
     z = norm.ppf(1 - alpha / 2)
-    _, _, MLE = get_MLE(X, c)
-
-    # Special case: MLE = 0
-    if MLE == 0:
-        lower = 0.0
-
-        if z >= 3 * np.sqrt(n):
-            upper = np.inf
-        else:
-            f = lambda th: Q4(th, MLE, n, c) - z
-
-            hi = 2.0 / c
-            while f(hi) < 0:
-                hi *= 2
-
-            upper = brentq(
-                f, 0.0 + 1e-14, hi,
-                xtol=1e-14, rtol=1e-12
-            )
-
-        return Limits(lower, upper)
 
     # Find minimum of Q4 below MLE
     minimum = minimize_scalar(
@@ -192,12 +185,17 @@ def C4(n, c, X, alpha):
     return Limits(lower, upper)
 
 
-def C5(n, c, X, alpha):
-    _, R, MLE = get_MLE(X, c)
-    if R == 0:
-        return None                       # MLE not defined
-    constants = sundberg_type_II.C5(r=R, alpha=alpha)
-    return Limits(constants.c_lower * MLE, constants.c_upper * MLE)
+def CI(method_nr, n, c, X, alpha, theta_is_rate=True):
+    match method_nr:
+        case 1: b1, b2 = C1(n, c, X, alpha)
+        case 2: b1, b2 = C2(n, c, X, alpha)
+        case 3: b1, b2 = C3(n, c, X, alpha)
+        case 4: b1, b2 = C4(n, c, X, alpha)
+        case _: raise ValueError(f"Unknown Method: {method_nr}, method number must be in (1, 2, 3, 4)")
+
+    if theta_is_rate:
+        return b1, b2
+    return 1 / b2, 1 / b1
 
 
 # check the coverage probability with monte carlo simulation
@@ -216,7 +214,7 @@ if __name__ == "__main__":
         rng = np.random.default_rng(i)
         X = rng.exponential(scale=1/theta, size=n)
      
-        lower, upper = C5(n, c, X, alpha)
+        lower, upper = C4(n, c, X, alpha)
 
         if lower <= theta <= upper:
             coverage += 1

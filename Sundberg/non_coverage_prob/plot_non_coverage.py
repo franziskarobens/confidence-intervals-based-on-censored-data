@@ -25,7 +25,7 @@ Digits = 100
 ci_type = 2                  # 1: one sided CI, 2: two sided CI
 
 methods = range(1, 8)        # C1, ..., C7  (use e.g. [5, 6, 7] for a subset)
-y_limits = [0, 0.2]        # y-axis shows y_limits; None = automatic
+y_limits = [0.08, 0.18]        # y-axis shows y_limits; None = automatic
 save_plot = True             # save the figures as png and pdf
 
 # ---------------------------------------------------------------------------

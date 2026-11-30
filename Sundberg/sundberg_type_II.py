@@ -4,6 +4,12 @@ import numpy as np
 from scipy.special import lambertw
 from scipy.stats import chi2, norm
 from utils import Constants
+from scipy.special import gammaincinv, ndtri
+
+import timeit
+from scipy.special import gammaincinv
+
+
 
 # constants c_lower and c_upper from C1, ..., C7 from Sundberg
 # assuming parametrization is rate = theta
@@ -53,16 +59,16 @@ def C5(r, alpha):
 
 def C6(r, alpha):
     r = np.asarray(r, dtype=float)
-    c1 = chi2.ppf(alpha / 2, df=2 * r)
-    c2 = chi2.ppf(1 - alpha / 2, df=2 * r)
-    return Constants(c1 / (2 * r), c2 / (2 * r))
+    c1 = gammaincinv(r, alpha / 2) / r
+    c2 = gammaincinv(r, 1 - alpha / 2) / r
+    return Constants(c1, c2)
 
 
 def C7(r, alpha):
     r = np.asarray(r, dtype=float)
-    c1 = chi2.ppf(alpha / 2, df=2 * r + 1)
-    c2 = chi2.ppf(1 - alpha / 2, df=2 * r + 1)
-    return Constants(c1 / (2 * r), c2 / (2 * r))
+    c1 = gammaincinv(r + 0.5, alpha / 2) / r
+    c2 = gammaincinv(r + 0.5, 1 - alpha / 2) / r
+    return Constants(c1, c2)
 
 
 # combine all CI methods from Sundberg in one function
@@ -80,4 +86,3 @@ def CI(method_nr, r, alpha, theta_is_rate=True):
     if theta_is_rate:
         return c1, c2
     return 1 / c2, 1 / c1
-
