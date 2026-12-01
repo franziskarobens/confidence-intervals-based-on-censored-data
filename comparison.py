@@ -15,6 +15,7 @@ from Lindqvist import lindqvist_monte_carlo
 
 import numpy as np
 import pandas as pd
+from scipy.stats import norm
 
 
 # ---------------------------------------------------------------------------
@@ -104,6 +105,8 @@ METHODS_0_01: dict[str, Method] = {
 # ---------------------------------------------------------------------------
 
 def run_scenario(theta, n, nu, alpha, n_sim, seed):
+    z = norm.ppf(1 - alpha / 2) # for C2
+
     if alpha == 0.1:
         methods = METHODS_0_1
     elif alpha == 0.01:
@@ -117,17 +120,26 @@ def run_scenario(theta, n, nu, alpha, n_sim, seed):
               for name in methods}
 
     for _ in range(n_sim):                       # one pass per sample
+        # R = 0: no interval exists for any method
         sample = draw_sample(theta, n, nu, rng)
+        if sample.R == 0:
+            for d in stats_.values():
+                d["n_failed"] += 1
+            continue
 
         for name, method in methods.items():
             d = stats_[name]
-            t0 = time.perf_counter()
-            try:
-                lower, upper = method(sample, alpha)
-            except ValueError:   # R too small (R = 0, or R <= z**2 for C2)
+
+            # C2 limits are invalid for R <= z^2
+            if name == "C2_Sundberg_II" and sample.R <= z**2:
                 d["n_failed"] += 1
                 continue
-            d["time"] += time.perf_counter() - t0
+
+            t0 = time.perf_counter()
+            lower, upper = method(sample, alpha)
+            elapsed = time.perf_counter() - t0
+
+            d["time"] += elapsed
             d["n_ok"] += 1
             d["cover"] += lower <= theta <= upper
             d["miss_low"] += theta < lower
@@ -154,22 +166,17 @@ def run_scenario(theta, n, nu, alpha, n_sim, seed):
     return rows
 
 
-def run_comparison(alpha, theta, n_sim):
+def run_comparison(alpha, theta, n_sim, max_n=50):
     rows = []
-    for n in range(4, 51):      # 10, 50, 100, 1000
+    for n in range(4, max_n+1):      # 10, 50, 100, 1000
         for nu in (0.5, 1, 2):         # 0.5, 1, 2
             print(f"Scenario n={n}, nu={nu} ...", flush=True)
             rows += run_scenario(theta, n, nu, alpha, n_sim,
-                                 seed=1000 * n + int(10 * nu))
+                                 seed= 1000 * n + int(10 * nu))
 
     df = pd.DataFrame(rows)
     df.to_csv(f"data_comparison/ci_comparison_alpha{alpha}_nsim{n_sim}.csv", index=False)
 
 
 if __name__ == "__main__":
-
-    alpha = 0.1
-    theta = 1.0
-    n_sim = 1000
-
-    run_comparison(alpha, theta, n_sim)
+    run_comparison(alpha=0.1, theta=1, n_sim=3_000, max_n=50)

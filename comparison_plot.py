@@ -16,9 +16,9 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 # ------------------------------------------------------------------
 
 ALPHA = 0.1
-NU = 0.5
+NU = 2               # in {0.5, 1, 2}
 THETA = 1.0
-N_SIM = 1_000
+N_SIM = 3000
 
 CSV_FILE = f"data_comparison/ci_comparison_alpha{ALPHA}_nsim{N_SIM}.csv"
 
@@ -47,7 +47,14 @@ if df.empty:
 # ------------------------------------------------------------------
 # Plot helper
 # ------------------------------------------------------------------
-def plot_metric(y, ylabel, title, filename, logy=False, hline=None, ylimits=None):
+
+def tag():
+    # "p" instead of "." so that LaTeX can handle the filename
+    f = lambda x: str(x).replace(".", "p")
+    return f"theta{f(THETA)}_nu{f(NU)}_alpha{f(ALPHA)}_nsim{N_SIM}"
+
+
+def plot_metric(y, ylabel, title, basename, logy=False, hline=None, ylimits=None):
     fig, ax = plt.subplots(figsize=(7, 4.5))
 
     methods = sorted(df["method"].unique())
@@ -77,7 +84,7 @@ def plot_metric(y, ylabel, title, filename, logy=False, hline=None, ylimits=None
     ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5),
           fontsize=8, frameon=False)
     fig.tight_layout()
-    fig.savefig(OUT_DIR / filename, dpi=300)
+    fig.savefig(OUT_DIR / f"{basename}_{tag()}.png", dpi=300, bbox_inches="tight")
     return fig
 
 
@@ -91,14 +98,14 @@ if __name__ == "__main__":
 
     plot_metric("ms_per_ci", "ms per CI",
                 f"Computation time per confidence interval {subtitle}",
-                "n_vs_ms_per_ci_nonlogy.png", logy=False)
+                "n_vs_ms_per_ci_nonlogy.png", logy=False, ylimits=[-5, 70])
 
     plot_metric("mean_width", "mean width",
                 f"Mean interval width {subtitle}",
-                "n_vs_mean_width.png")
+                "n_vs_mean_width.png", ylimits=[0, 6])
 
     plot_metric("non_coverage", "non-coverage",
                 f"Non-coverage probability {subtitle}",
-                "n_vs_non_coverage.png", hline=ALPHA, ylimits=[0.05,0.15])
+                "n_vs_non_coverage.png", hline=ALPHA, ylimits=[0.08,0.14])
 
     plt.show()
