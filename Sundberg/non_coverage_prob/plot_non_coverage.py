@@ -18,14 +18,14 @@ import numpy as np
 # they are part of the file name. Write them exactly as in the original script
 # (e.g. theta = 1 gives "theta1", theta = 1.0 gives "theta1.0").
 # ---------------------------------------------------------------------------
-nu = 0.5                  # in {0.5, 1, 2, np.inf}
-alpha = 0.1                 # in {0.01, 0.05, 0.1}; for ci_type = 1 the one-sided level
+nu = np.inf                  # in {0.5, 1, 2, np.inf}
+alpha = 0.05                 # in {0.01, 0.05, 0.1}; for ci_type = 1 the one-sided level
 theta = 1
 Digits = 100
-ci_type = 2                  # 1: one sided CI, 2: two sided CI
+ci_type = 1                  # 1: one sided CI, 2: two sided CI
 
 methods = range(1, 8)        # C1, ..., C7  (use e.g. [5, 6, 7] for a subset)
-y_limits = [0.08, 0.18]        # y-axis shows y_limits; None = automatic
+y_limits = [0, 0.15]        # y-axis shows y_limits; None = automatic
 save_plot = True             # save the figures as png and pdf
 
 # ---------------------------------------------------------------------------

@@ -4,14 +4,14 @@ import numpy as np
 import sundberg_type_II
 from utils import get_MLE
 
-sundberg_data = np.array([4, 5, 8, 11, 20, 29, 35, 40, 66, 70])
+kalbfleisch_data = np.array([4, 5, 8, 11, 20, 29, 35, 40, 66, 70])
 alpha = 0.05
 
 # for left column, set t_c = 50
 # for right column, set t_c = 75
 t_c = 75
 
-TTT, r, MLE = get_MLE(X = sundberg_data, c = t_c, theta_is_rate=False)
+TTT, r, MLE = get_MLE(X = kalbfleisch_data, c = t_c, theta_is_rate=False)
 
 
 # results for the parametrization 

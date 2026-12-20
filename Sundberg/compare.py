@@ -157,14 +157,3 @@ def examine_non_cov(method_nr, alpha, theta, nu, n_sim, seed):
                              count=count_R[j]))
 
     return noncov_I, noncov_II, width_I, width_II, pd.DataFrame(rows)
-
-
-if __name__ == "__main__":
-    alpha = 0.1
-    theta = 1
-    nu = 0.5
-    n_sim = 100_000
-    seed = 2026
-
-    compare_CI(5, alpha, theta, nu, n_sim, seed)
-    #examine_non_cov(1, alpha, theta, nu, n_sim, seed)

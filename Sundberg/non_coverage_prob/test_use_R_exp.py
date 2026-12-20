@@ -3,6 +3,7 @@ below and save the results in "non_coverage_probs".
 nu = np.inf means no censoring.
 ci_type = 1: two CSVs per combination (lower-bounded CI, upper-bounded CI)
 ci_type = 2: one CSV per combination (two-sided CI)"""
+from Sundberg import sundberg_type_II
 import sys
 from pathlib import Path
 
@@ -12,7 +13,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # -> ...\Sundbe
 import numpy as np
 import pandas as pd
 from CensoPy import *
-import sundberg
 from tqdm import tqdm
 from scipy.stats import chi2, binom
 from itertools import product
@@ -79,7 +79,7 @@ def compute_non_coverage(theta, nu, alpha, Digits, ci_type):
                 prob_r = binom.pmf(r, n, p)
 
                 # use rate = 1 / theta bc Censopy uses this parametrisation
-                c_lower, c_upper = sundberg.CI(method_nr=m, r=r, alpha=alpha_ci,
+                c_lower, c_upper = sundberg_type_II.CI(method_nr=m, r=r, alpha=alpha_ci,
                                             theta_is_rate=False)
 
                 # C2 with r < z^2: c_lower <= 0, so the event cannot happen

@@ -4,9 +4,9 @@ import numpy as np
 import pandas as pd
 from pathlib import Path
 import lindqvist_monte_carlo
-import matplotlib.pyplot as plt
 
-def coverage_study(scheme, n, nu, r, theta0=1.0, alpha=0.1, m=99,
+
+def coverage_study(scheme, n, nu, r, theta0=1.0, alpha=0.01, m=999,
                    n_sim=10_000, seed=2026):
     k = round(alpha / 2 * (m + 1))
     c = nu * theta0
@@ -44,6 +44,7 @@ def coverage_study(scheme, n, nu, r, theta0=1.0, alpha=0.1, m=99,
                 total_time_s=total_time,
                 time_per_ci_ms=1000 * ci_time / n_eff)
 
+
 def perform_coverage_study(n_sim = 10_000):
     t_all = time.perf_counter()
     rows = []
@@ -60,7 +61,5 @@ def perform_coverage_study(n_sim = 10_000):
     print(platform.processor(), platform.python_version(), np.__version__)
 
 
-
-
 if __name__ == "__main__":
-    perform_coverage_study(n_sim = 10_000)
+    perform_coverage_study(n_sim = 3_000)

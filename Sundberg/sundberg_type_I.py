@@ -11,8 +11,6 @@ from scipy.optimize import brentq, minimize_scalar
 from utils import Limits, get_MLE
 
 
-
-
 # Since these intervals don't have a form [lower * MLE, upper * MLE],
 # we return the bounds itself, not the constants (as we did in sundberg_type_II.py)
 
@@ -50,7 +48,7 @@ def C2(n, c, X, alpha):
 
     # upper bound: Q(upper) = -z, upper in (MLE, inf)
     if -z <= -np.sqrt(n):
-        upper = np.inf  # Q fällt nie unter -sqrt(n) -> keine Nullstelle
+        upper = np.inf  # Q is alway greater than -sqrt(n) -> no root
     else:
         hi = 2 * MLE
         while Q2(hi, MLE, n, c) > -z:
@@ -129,7 +127,6 @@ def C3(n, c, X, alpha):
 
 # Helper function for C4()
 def Q4(theta, MLE, n, c):
-    """Pivot Q4(theta) = 3 * sqrt(n * (1 - exp(-c theta))) * (theta^(1/3) - MLE^(1/3)) / theta^(1/3)"""
     return (
         3 * np.sqrt(n * (-np.expm1(-c * theta)))
         * (1 - (MLE / theta)**(1/3))
@@ -191,33 +188,8 @@ def CI(method_nr, n, c, X, alpha, theta_is_rate=True):
         case 2: b1, b2 = C2(n, c, X, alpha)
         case 3: b1, b2 = C3(n, c, X, alpha)
         case 4: b1, b2 = C4(n, c, X, alpha)
-        case _: raise ValueError(f"Unknown Method: {method_nr}, method number must be in (1, 2, 3, 4)")
+        case _: raise ValueError(f"Unknown Method: {method_nr}")
 
     if theta_is_rate:
         return b1, b2
     return 1 / b2, 1 / b1
-
-
-# check the coverage probability with monte carlo simulation
-if __name__ == "__main__":
-
-    n_sim = 10_000
-    alpha = 0.01
-    theta = 10
-    c = 0.5 * theta
-    n = 100
-
-    coverage = 0
-
-    for i in range(n_sim):
-        # Create data
-        rng = np.random.default_rng(i)
-        X = rng.exponential(scale=1/theta, size=n)
-     
-        lower, upper = C4(n, c, X, alpha)
-
-        if lower <= theta <= upper:
-            coverage += 1
-
-    print(1 - coverage / n_sim) # should be alpha
-

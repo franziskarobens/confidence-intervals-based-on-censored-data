@@ -20,7 +20,7 @@ NU = 2               # in {0.5, 1, 2}
 THETA = 1.0
 N_SIM = 3000
 
-CSV_FILE = f"data_comparison/ci_comparison_alpha{ALPHA}_nsim{N_SIM}.csv"
+CSV_FILE = f"data_comparison/archive/ci_comparison_alpha{ALPHA}_nsim{N_SIM}.csv"
 
 COLORS = [
     "#3e63dc",
@@ -98,7 +98,7 @@ if __name__ == "__main__":
 
     plot_metric("ms_per_ci", "ms per CI",
                 f"Computation time per confidence interval {subtitle}",
-                "n_vs_ms_per_ci_nonlogy.png", logy=False, ylimits=[-5, 70])
+                "n_vs_ms_per_ci_nonlogy.png", logy=False, ylimits=[-5, 120])
 
     plot_metric("mean_width", "mean width",
                 f"Mean interval width {subtitle}",

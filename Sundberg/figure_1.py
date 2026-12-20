@@ -46,7 +46,7 @@ def plot_c(col, ylim, ylabel, filename):
                 linestyle=linestyles[nr - 1], linewidth=1.5, label=f"C{nr}")
 
     ax.set_ylim(*ylim)
-    ax.set_xlabel(r"$N$")
+    ax.set_xlabel(r"$r$")
     ax.set_ylabel(ylabel)
 
     ax.spines["top"].set_visible(False)
@@ -77,7 +77,7 @@ def plot_c_combined(filename):
                     linestyle=linestyles[nr - 1], linewidth=1.5, label=f"C{nr}")
 
         ax.set_ylim(*ylim)
-        ax.set_xlabel(r"$N$")
+        ax.set_xlabel(r"$r$")
         ax.set_ylabel(ylabel)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
@@ -97,10 +97,6 @@ def plot_c_combined(filename):
 if __name__ == "__main__":
 
     plot_c_combined("fig_1ab_sundberg_c.pdf")
-
-    plot_c("c_lower", (0, 0.8), r"$c_l$", "fig_1a_sundberg_c_lower.pdf")
-    plot_c("c_upper", (1, 8), r"$c_u$", "fig_1b_sundberg_c_upper.pdf")
-    plt.show()
 
     # C1 and C2 differ from the paper because we use another parametrisation
     # (rate = theta instead of rate = 1 / theta)

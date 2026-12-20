@@ -2,13 +2,9 @@ import warnings
 
 import numpy as np
 from scipy.special import lambertw
-from scipy.stats import chi2, norm
+from scipy.stats import norm
 from utils import Constants
 from scipy.special import gammaincinv, ndtri
-
-import timeit
-from scipy.special import gammaincinv
-
 
 
 # constants c_lower and c_upper from C1, ..., C7 from Sundberg
@@ -81,7 +77,7 @@ def CI(method_nr, r, alpha, theta_is_rate=True):
         case 5: c1, c2 = C5(r, alpha)
         case 6: c1, c2 = C6(r, alpha)
         case 7: c1, c2 = C7(r, alpha)
-        case _: raise ValueError(f"Unknown Method: {method_nr}, method number must be in 1, ..., 7")
+        case _: raise ValueError(f"Unknown Method: {method_nr}")
 
     if theta_is_rate:
         return c1, c2

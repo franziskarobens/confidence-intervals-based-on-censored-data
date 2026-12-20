@@ -123,28 +123,3 @@ def dgf_mc_CI(T, n, scheme, k, m=99, c=None, r=None, seed=None):
     lower = ordered_theta[k - 1]   # in R: sorted_theta[k]
     upper = ordered_theta[m - k]   # in R: sorted_theta[m - k + 1]
     return Limits(lower, upper)
-
-
-if __name__ == "__main__":
-    alpha = 0.1
-    m = 199
-    k = 5
-    n = 100
-    n_sim = 1000
-    theta = 1
-    c = 0.5 * theta
-    r = 50
-    scheme = "hybrid2"
-    seed = 2000
-    rng = np.random.default_rng(2026)
-
-    covered = 0
-    for i in range(n_sim):
-        if i % 100 == 0:
-            print(f"n_sim = {i}")
-        U = rng.exponential(scale=1.0, size=n)
-        T = compute_tau(theta, U, scheme, c=c, r=r)
-        lower, upper = dgf_mc_CI(T, n, scheme, k=k, m=m, c=c, r=r, seed=seed)
-        covered += lower <= theta <= upper
-
-    print(scheme, covered / n_sim)   # should be close to 1 - alpha
